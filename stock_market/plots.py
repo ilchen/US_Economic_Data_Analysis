@@ -28,6 +28,8 @@ class CapChangePlotter:
         title_prefix and subtitle are derived automatically.
         """
         self.start_date = pd.Timestamp(start_date) if start_date is not None else None
+        # Remember if the user actually supplied an end date
+        self._end_date_provided = end_date is not None
         self.end_date = pd.Timestamp(end_date) if end_date is not None else pd.Timestamp("now")
 
         # Derive title parts
@@ -35,9 +37,18 @@ class CapChangePlotter:
         self.name_expander = name_expander
 
     def _get_end_label(self, dt: pd.Timestamp) -> str:
-        next_bd = dt + pd.offsets.BDay(1)
-        ye = pd.offsets.YearEnd().rollforward(dt)
-        return "now" if next_bd < ye else f"YE {dt.year}"
+        # Only treat it as "now" when the caller did not pass an explicit end_date
+        if not self._end_date_provided:
+            next_bd = dt + pd.offsets.BDay(1)
+            ye = pd.offsets.YearEnd().rollforward(dt)
+            if next_bd < ye:
+                return "now"
+        
+        # Otherwise use a normal date / year-end label
+        ye = pd.offsets.YearEnd().rollforward(dt - pd.offsets.BDay(1))
+        if dt == ye:
+            return f"YE {dt.year}"
+        return dt.strftime("%Y-%m-%d")
 
     def _get_start_label(self, dt: pd.Timestamp) -> str:
         """Symmetric logic for start date (returns "YE {year}" if it's a year-end)."""
@@ -57,12 +68,15 @@ class CapChangePlotter:
         start_label = self._get_start_label(self.start_date)
         end_label = self._get_end_label(self.end_date)
 
-        # Main title prefix (exactly what you see in your charts)
         title_prefix = f"{start_label} to {end_label}"
 
-        # Subtitle line
-        start_str = self.start_date.strftime("%Y-%m-%d")
-        subtitle = f"From {start_str} to {end_label}"
+        # Only show the detailed subtitle when the start_label is a year-end style
+        # (otherwise it just repeats the same information)
+        if start_label.startswith("YE "):
+            start_str = self.start_date.strftime("%Y-%m-%d")
+            subtitle = f"From {start_str} to {end_label}"
+        else:
+            subtitle = ""
 
         return title_prefix, subtitle
 
@@ -135,8 +149,11 @@ class CapChangePlotter:
         if graph_title:
             title = graph_title
         else:
-            title = f'{self.title_prefix} change in capitalization, %'\
-                    + (f' ({mode} {cut_off})\n' if cut_off < len(changes) and mode != 'mixed' else '\n') + self.subtitle
+            base = f'{self.title_prefix} change in capitalization, %'
+            if cut_off < len(changes) and mode != 'mixed':
+                base += f' ({mode} {cut_off})'
+            title = base + '\n' + self.subtitle if self.subtitle else base
+
         ax.set_title(title)
 
         ax.xaxis.set_major_formatter("{x:,.0%}")
