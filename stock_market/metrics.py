@@ -1821,6 +1821,9 @@ class USStockMarketMetrics(Metrics):
         # additional_share_classes
         # {'NWS': 'NWSA', 'GOOG': 'GOOGL', 'FOX': 'FOXA'}
 
+        if not 'RKT' in sp500_components:
+            sp500_components.append('RKT')
+
         return sp500_components, additional_share_classes
 
     @staticmethod
@@ -2275,7 +2278,7 @@ class NLStockMarketMetrics(EuropeBanksStockMarketMetrics):
                 # Since Wikipedia doesn't yet reflect the extension of the index to 30 components, adjusting manually
                 ret = [component for component in df.loc[:, 'Ticker']]
                 ret.remove('RAND.AS')
-                return  ret + ['CVC.AS', 'INPST.AS', 'WDP.BR', 'MICC.AS', 'SBMO.AS', 'AALB.AS']
+                return  ret + ['CVC.AS', 'WDP.BR', 'MICC.AS', 'SBMO.AS', 'AALB.AS']
 
         return None
 
