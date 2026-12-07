@@ -1821,9 +1821,6 @@ class USStockMarketMetrics(Metrics):
         # additional_share_classes
         # {'NWS': 'NWSA', 'GOOG': 'GOOGL', 'FOX': 'FOXA'}
 
-        if not 'RKT' in sp500_components:
-            sp500_components.append('RKT')
-
         return sp500_components, additional_share_classes
 
     @staticmethod
