@@ -1775,7 +1775,10 @@ class USStockMarketMetrics(Metrics):
                           'SLG', 'FTI', 'NVDA', 'CMG', 'AVGO', 'WRB', 'EXC', 'BWA', 'K', 'IP', 'O', 'PCAR', 'DHR',
                           'BBWI', 'BDX', 'ZBH', 'SRE', 'MMM', 'IBM', 'T', 'CTAS', 'DECK', 'SMCI', 'LRCX', 'J', 'TSCO',
                           'ETR', 'LEN', 'WDC', 'FAST', 'ORLY', 'HON', 'DD', 'NFLX', 'NOW', 'TPL', 'CMCSA', 'AMCR',
-                          'BKNG', 'CVNA', 'FDX', 'KLAC'])
+                          'BKNG', 'CVNA', 'FDX', 'KLAC',
+                          # The following stocks have actually been delisted but Yahoo-Finance doesn't detect it
+                          # and delivers a wrong price, I force correct prices this way
+                          'AES', 'ANSS', 'AVB', 'CMA', 'EA', 'INFO', 'KVUE', 'LEG', 'OGN', 'QRVO', 'SBNY', 'WBD'])
 
         # Using Market Yield on U.S. Treasury Securities at 1-Year Constant Maturity, as proxy for riskless rate
         # Handy to get earlier data for more accurate estimates of volatility
