@@ -101,7 +101,7 @@ class Metrics:
             info = self.tickers.tickers[ticker].info
             dividend_yield = info.get('dividendYield')
             pe = info.get('forwardPE')
-            eps = info.get('forwardEps')
+            eps = Metrics.get_forward_eps(self.tickers.tickers[ticker], info)
 
             # A kludge for London Stock Exchange, Yahoo-Finance sometimes reports incorrect forwardPEs
             sfx = self.get_exchange_suffix(ticker)
@@ -331,6 +331,38 @@ class Metrics:
             raise ValueError("Ticker symbols passed don't represent a subset of the market. "
                              'The following ticker symbols are not part of the market: '
                              f'{set(tickers) - self.ticker_symbols.keys()}')
+
+    @staticmethod
+    def get_forward_eps(ticker_obj, info):
+        """
+        Returns the best available forward EPS estimate.
+        Priority:
+          1. info['forwardEps']
+          2. earnings_estimate average for +1y (or 0y)
+          3. Derive from forwardPE + current price
+        """
+        # 1. Primary field
+        eps = info.get('forwardEps')
+        if eps is not None and not pd.isna(eps):
+            return float(eps)
+
+        # 2. Consensus from earnings_estimate
+        est = ticker_obj.get_earnings_estimate()
+        if est is not None and not est.empty:
+            # Prefer next fiscal year (+1y), fall back to current year (0y)
+            for period in ['+1y', '0y']:
+                if period in est.index and 'avg' in est.columns:
+                    val = est.loc[period, 'avg']
+                    if pd.notna(val):
+                        return float(val)
+
+        # 3. Derive from forwardPE and price
+        forward_pe = info.get('forwardPE')
+        price = info.get('currentPrice') or info.get('regularMarketPrice') or info.get('previousClose')
+        if forward_pe is not None and price is not None and forward_pe > 0 and price > 0:
+            return float(price) / float(forward_pe)
+
+        return None
 
     def get_capitalization(self, frequency='ME', method='mean', tickers=None):
         """
