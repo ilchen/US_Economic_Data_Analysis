@@ -1543,7 +1543,7 @@ class Metrics:
         """
         if tickers:
             self.validate_tickers_in_market(tickers)
-        last_qe = QuarterEnd(0).rollback(date.today())
+        last_qe = QuarterEnd(0).rollback(self.data.index[-1] - pd.Timedelta(days=1))
         first_qe = QuarterEnd(0).rollback(max(self.data.index[0], last_qe - pd.DateOffset(months=(quarters-1)*3)))
 
         # Unfortunately 'Operating Income', 'Interest Expense', 'EBITDA', 'EBIT' are too frequently missing
@@ -2266,18 +2266,19 @@ class EuropeBanksStockMarketMetrics(Metrics):
     def get_stoxx_europe_banks_components():
         """
         Returns a list of ticker symbols of Stoxx Europe 600 Banks Index.
-        Based on rebalancing in H2 2025, 56 banks
+        Based on rebalancing at YE 2026, 62 banks
         """
         return ['INGA.AS', 'ABN.AS', 'DBK.DE', 'CBK.DE', 'BNP.PA', 'ACA.PA', 'GLE.PA', 'KBC.BR', 'KBCA.BR',
                 'BIRG.IR', 'A5G.IR',
                 'BBVA.MC', 'BKT.MC', 'CABK.MC', 'SAB.MC', 'SAN.MC', 'UNI.MC', 'EBS.VI', 'BG.VI', 'RBI.VI', 'NDA-FI.HE',
                 'ISP.MI', 'UCG.MI', 'FBK.MI', 'BAMI.MI', 'BPE.MI', 'BMPS.MI', 'BGN.MI', 'BCP.LS',
+                'ETE.AT', 'EUROB.AT', 'TPEIR.AT', 'ALPHA.AT',
                 'HSBA.L', 'BARC.L', 'LLOY.L', 'NWG.L', 'INVP.L', 'STAN.L', 'BGEO.L', 'TBCG.L',
-                'BCVN.SW', 'CMBN.SW', 'VATN.SW',
+                'BCVN.SW', 'CMBN.SW', 'VONN.SW', 'VATN.SW',
                 'SEB-A.ST', 'SWED-A.ST', 'SHB-A.ST', 'AZA.ST',
                 'DANSKE.CO', 'ALSYDB.CO', 'JYSK.CO', 'RILBA.CO',
                 'DNB.OL', 'SB1NO.OL', 'SBNOR.OL',
-                'PEO.WA', 'PKO.WA', 'EBP.WA', 'MBK.WA', 'ING.WA']
+                'PEO.WA', 'PKO.WA', 'EBP.WA', 'MBK.WA', 'ING.WA', 'MIL.WA']
 
 
 class NLStockMarketMetrics(EuropeBanksStockMarketMetrics):

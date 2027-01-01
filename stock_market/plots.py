@@ -61,24 +61,21 @@ class CapChangePlotter:
         return dt.strftime("%Y-%m-%d")
 
     def _derive_title_parts(self) -> tuple[str, str]:
-        """Derive both title_prefix and the 'From ... to ...' subtitle."""
+        """Derive a clean title prefix. Subtitle is no longer used."""
         if self.start_date is None or self.end_date is None:
-            return "Change in", "From ? to ?"
-
+            return "Change in capitalization", ""
+    
         start_label = self._get_start_label(self.start_date)
         end_label = self._get_end_label(self.end_date)
-
-        title_prefix = f"{start_label} to {end_label}"
-
-        # Only show the detailed subtitle when the start_label is a year-end style
-        # (otherwise it just repeats the same information)
-        if start_label.startswith("YE "):
-            start_str = self.start_date.strftime("%Y-%m-%d")
-            subtitle = f"From {start_str} to {end_label}"
+    
+        # Prefer a short, readable form
+        if start_label.startswith("YE ") and end_label.startswith("YE "):
+            # e.g. "YE 2025 → YE 2026"
+            title_prefix = f"{start_label} → {end_label}"
         else:
-            subtitle = ""
-
-        return title_prefix, subtitle
+            title_prefix = f"{start_label} to {end_label}"
+    
+        return title_prefix, ""          # ← always return empty subtitle
 
     def plot_cap_change_bars(self, changes: pd.Series, mode: str='top', cut_off: int=40,
                              graph_title: str=None):
@@ -152,8 +149,8 @@ class CapChangePlotter:
             base = f'{self.title_prefix} change in capitalization, %'
             if cut_off < len(changes) and mode != 'mixed':
                 base += f' ({mode} {cut_off})'
-            title = base + '\n' + self.subtitle if self.subtitle else base
-
+            title = base                 # ← no longer append subtitle
+    
         ax.set_title(title)
 
         ax.xaxis.set_major_formatter("{x:,.0%}")
